@@ -1,320 +1,164 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#07111f">
-
-    <title>PORT.CASA | Creative Engineering Workspace</title>
-
-    <link rel="manifest" href="./manifest.json">
-    <link rel="stylesheet" href="./styles.css">
-
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="PORT.CASA">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>PORT.CASA | Engineering Workspace</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./styles.css">
 </head>
-
 <body>
 
-<div id="port-app">
+<div class="app-shell">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="brand">
-            <div class="brand-icon">P</div>
-            <div>
-                <h2>PORT.CASA</h2>
-                <span>CREATIVE ENGINEERING</span>
-            </div>
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <div class="brand-icon">P</div>
+        <div>
+            <h2>PORT.CASA</h2>
+            <span>ENGINEERING SYSTEM</span>
         </div>
-
-        <nav class="sidebar-nav">
-            <button class="nav-item active" data-dashboard-tab="overview">
-                ◈ Dashboard
-            </button>
-
-            <button class="nav-item" data-dashboard-tab="projects">
-                ▣ Projects
-            </button>
-
-            <button class="nav-item" id="new-project-sidebar">
-                ＋ New Project
-            </button>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="system-status">
-                <span class="status-dot"></span>
-                SYSTEM ONLINE
-            </div>
-            <small>PORT.CASA ENGINE v1.0</small>
-        </div>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
-
-        <header class="topbar">
-            <div>
-                <span class="eyebrow">CREATIVE COMMAND CENTER</span>
-                <h1 id="page-title">Dashboard</h1>
-            </div>
-
-            <div class="topbar-actions">
-                <span class="offline-indicator">
-                    <span class="status-dot"></span>
-                    LOCAL WORKSPACE
-                </span>
-
-                <button id="create-project-btn" class="primary-btn">
-                    ＋ ADD PROJECT
-                </button>
-            </div>
-        </header>
-
-        <!-- DASHBOARD -->
-        <section id="dashboard-view">
-
-            <section class="welcome-panel">
-                <div>
-                    <span class="eyebrow">YOUR ENGINEERING SPACE</span>
-                    <h2>Build something extraordinary.</h2>
-                    <p>
-                        One workspace for your ideas, designs,
-                        experiments and creative projects.
-                    </p>
-                </div>
-                <div class="welcome-symbol">P.C</div>
-            </section>
-
-            <section class="stats-grid">
-
-                <article class="stat-card">
-                    <span>TOTAL PROJECTS</span>
-                    <h2 id="total-projects">0</h2>
-                </article>
-
-                <article class="stat-card">
-                    <span>WORKSPACE STATUS</span>
-                    <h2>READY</h2>
-                </article>
-
-                <article class="stat-card">
-                    <span>CONNECTION</span>
-                    <h2 id="connection-status">LOCAL</h2>
-                </article>
-
-            </section>
-
-            <section class="projects-section">
-
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">YOUR WORK</span>
-                        <h2>Recent Projects</h2>
-                    </div>
-
-                    <button class="secondary-btn"
-                        data-dashboard-tab="projects">
-                        VIEW ALL →
-                    </button>
-                </div>
-
-                <div id="project-list" class="project-grid">
-                    <div class="empty-state">
-                        <h3>No projects yet</h3>
-                        <p>Create your first project to begin.</p>
-                    </div>
-                </div>
-
-            </section>
-
-        </section>
-
-        <!-- PROJECTS VIEW -->
-        <section id="projects-view" hidden>
-
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">PROJECT MANAGEMENT</span>
-                    <h2>All Projects</h2>
-                </div>
-
-                <button class="primary-btn" id="projects-add-btn">
-                    ＋ ADD PROJECT
-                </button>
-            </div>
-
-            <div id="dashboard-all-projects" class="project-grid"></div>
-
-        </section>
-
-        <!-- WORKSPACE -->
-        <section id="workspace-view" hidden>
-
-            <div class="workspace-header">
-                <button id="back-to-dashboard" class="secondary-btn">
-                    ← BACK TO DASHBOARD
-                </button>
-
-                <div>
-                    <span class="eyebrow">ACTIVE PROJECT</span>
-                    <h2 id="workspace-project-name">Project Workspace</h2>
-                </div>
-            </div>
-
-            <nav class="workspace-tabs">
-                <button class="workspace-tab active" data-workspace-tab="overview">
-                    Overview
-                </button>
-
-                <button class="workspace-tab" data-workspace-tab="notebook">
-                    Notebook
-                </button>
-
-                <button class="workspace-tab" data-workspace-tab="designer">
-                    Designer
-                </button>
-
-                <button class="workspace-tab" data-workspace-tab="3d-lab">
-                    3D Lab
-                </button>
-
-                <button class="workspace-tab" data-workspace-tab="assistant">
-                    Assistant
-                </button>
-            </nav>
-
-            <div id="workspace-content">
-
-                <section class="workspace-panel active"
-                    data-workspace-panel="overview">
-
-                    <div class="workspace-card">
-                        <span class="eyebrow">PROJECT OVERVIEW</span>
-                        <h3>Welcome to your workspace.</h3>
-                        <p>Your project tools are ready.</p>
-                    </div>
-
-                </section>
-
-                <section class="workspace-panel"
-                    data-workspace-panel="notebook" hidden>
-
-                    <div class="workspace-card">
-                        <h3>Project Notebook</h3>
-                        <p>Record ideas, plans and development notes.</p>
-
-                        <textarea id="project-notebook"
-                            placeholder="Write your ideas here..."></textarea>
-
-                        <button id="save-notebook" class="primary-btn">
-                            SAVE NOTES
-                        </button>
-                    </div>
-
-                </section>
-
-                <section class="workspace-panel"
-                    data-workspace-panel="designer" hidden>
-
-                    <div class="workspace-card">
-                        <h3>Design Studio</h3>
-                        <p>Your visual design workspace.</p>
-
-                        <div id="designer-canvas" class="designer-canvas">
-                            DESIGN CANVAS
-                        </div>
-                    </div>
-
-                </section>
-
-                <section class="workspace-panel"
-                    data-workspace-panel="3d-lab" hidden>
-
-                    <div class="workspace-card">
-                        <h3>3D Laboratory</h3>
-                        <div id="three-canvas" class="designer-canvas">
-                            3D WORKSPACE
-                        </div>
-                    </div>
-
-                </section>
-
-                <section class="workspace-panel"
-                    data-workspace-panel="assistant" hidden>
-
-                    <div class="workspace-card">
-                        <h3>PORT Assistant</h3>
-                        <div id="assistant-messages"></div>
-
-                        <div class="assistant-input">
-                            <input id="assistant-input"
-                                type="text"
-                                placeholder="Ask your workspace assistant...">
-
-                            <button id="assistant-send" class="primary-btn">
-                                SEND
-                            </button>
-                        </div>
-                    </div>
-
-                </section>
-
-            </div>
-
-        </section>
-
-    </main>
-
-</div>
-
-<!-- CREATE PROJECT MODAL -->
-<div id="project-modal" class="modal" hidden>
-
-    <div class="modal-content">
-
-        <div class="section-heading">
-            <h2>Create Project</h2>
-            <button id="close-project-modal" class="secondary-btn">
-                ✕
-            </button>
-        </div>
-
-        <label for="project-name">Project name</label>
-        <input id="project-name"
-            type="text"
-            placeholder="Enter project name">
-
-        <label for="project-description">Description</label>
-        <textarea id="project-description"
-            placeholder="Describe your project..."></textarea>
-
-        <div class="modal-actions">
-            <button id="cancel-project" class="secondary-btn">
-                CANCEL
-            </button>
-
-            <button id="save-project" class="primary-btn">
-                CREATE PROJECT
-            </button>
-        </div>
-
     </div>
 
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="navigation">
+        <button class="nav-item active" data-page="dashboard">⌂ <span>Command Center</span></button>
+        <button class="nav-item" data-page="projects">▦ <span>Project Hub</span></button>
+        <button class="nav-item" data-page="notebook">▤ <span>Notebook</span></button>
+        <button class="nav-item" data-page="designer">◇ <span>Design Studio</span></button>
+        <button class="nav-item" data-page="lab">⬡ <span>3D Laboratory</span></button>
+        <button class="nav-item" data-page="assistant">◉ <span>AI Assistant</span></button>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="system-status"><span class="status-dot"></span> SYSTEM ONLINE</div>
+        <small>PORT.CASA 2.0</small>
+    </div>
+</aside>
+
+<main class="main-area">
+
+<header class="topbar">
+    <button id="menu-toggle" class="icon-btn">☰</button>
+    <div>
+        <span class="eyebrow">CREATIVE ENGINEERING SYSTEM</span>
+        <h1 id="page-heading">Command Center</h1>
+    </div>
+    <button class="primary-btn" data-action="create">＋ NEW PROJECT</button>
+</header>
+
+<div class="content">
+
+<section class="page active" id="page-dashboard">
+    <div class="hero-panel">
+        <div>
+            <span class="eyebrow">YOUR CREATIVE HEADQUARTERS</span>
+            <h2>Ideas become reality.</h2>
+            <p>Design, engineer and develop your projects in one workspace.</p>
+            <button class="primary-btn" data-action="create">＋ CREATE PROJECT</button>
+        </div>
+        <div class="hero-symbol">P<span>.</span>C</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><span>TOTAL PROJECTS</span><strong id="total-projects">0</strong></div>
+        <div class="stat-card"><span>ACTIVE PROJECT</span><strong id="active-project">NONE</strong></div>
+        <div class="stat-card"><span>WORKSPACE</span><strong>READY</strong></div>
+    </div>
+
+    <div class="section-heading">
+        <div><span class="eyebrow">YOUR WORK</span><h2>Recent Projects</h2></div>
+        <button class="text-btn" data-page="projects">VIEW ALL →</button>
+    </div>
+    <div class="project-grid" id="project-list"></div>
+</section>
+
+<section class="page" id="page-projects">
+    <div class="section-heading">
+        <div><span class="eyebrow">PROJECT MANAGEMENT</span><h2>Project Hub</h2></div>
+        <button class="primary-btn" data-action="create">＋ NEW PROJECT</button>
+    </div>
+    <div class="project-grid" id="all-projects"></div>
+</section>
+
+<section class="page" id="page-workspace">
+    <div class="workspace-heading">
+        <button class="secondary-btn" data-page="projects">← PROJECT HUB</button>
+        <span class="eyebrow">CURRENT PROJECT</span>
+        <h2 id="workspace-title">Project Workspace</h2>
+    </div>
+    <div class="workspace-tabs">
+        <button class="workspace-tab active" data-tool="overview">Overview</button>
+        <button class="workspace-tab" data-tool="notebook">Notebook</button>
+        <button class="workspace-tab" data-tool="designer">Designer</button>
+        <button class="workspace-tab" data-tool="lab">3D Lab</button>
+        <button class="workspace-tab" data-tool="assistant">Assistant</button>
+    </div>
+    <div id="workspace-tool-content"></div>
+</section>
+
+<section class="page" id="page-notebook">
+    <div class="section-heading"><div><span class="eyebrow">IDEA MANAGEMENT</span><h2>Notebook</h2></div></div>
+    <div class="tool-card">
+        <h3>Quick Notes</h3>
+        <textarea id="global-notes" placeholder="Capture your ideas here..."></textarea>
+        <button class="primary-btn" id="save-global-notes">SAVE NOTES</button>
+    </div>
+</section>
+
+<section class="page" id="page-designer">
+    <div class="section-heading"><div><span class="eyebrow">VISUAL ENGINEERING</span><h2>Design Studio</h2></div></div>
+    <div class="tool-card">
+        <div id="designer-canvas" class="designer-canvas">DESIGN CANVAS</div>
+    </div>
+</section>
+
+<section class="page" id="page-lab">
+    <div class="section-heading"><div><span class="eyebrow">3D DEVELOPMENT</span><h2>3D Laboratory</h2></div></div>
+    <div class="tool-card"><div id="three-canvas" class="designer-canvas">3D WORKSPACE</div></div>
+</section>
+
+<section class="page" id="page-assistant">
+    <div class="section-heading"><div><span class="eyebrow">LOCAL INTELLIGENCE</span><h2>PORT Assistant</h2></div></div>
+    <div class="tool-card">
+        <div id="assistant-messages"></div>
+        <div class="assistant-input">
+            <input id="assistant-input" placeholder="Ask your assistant...">
+            <button id="assistant-send" class="primary-btn">SEND</button>
+        </div>
+    </div>
+</section>
+
+<section class="page" id="page-system">
+    <h2>System Core</h2>
+    <div class="tool-card">PORT.CASA system information and storage.</div>
+</section>
+
+</div>
+</main>
 </div>
 
-<!-- CORE ENGINES -->
+<div class="modal" id="project-modal" hidden>
+    <div class="modal-content">
+        <div class="section-heading">
+            <h2>New Project</h2>
+            <button class="icon-btn" id="close-modal">✕</button>
+        </div>
+        <label for="project-name">Project name</label>
+        <input id="project-name" placeholder="Enter project name">
+        <label for="project-description">Description</label>
+        <textarea id="project-description" placeholder="What are you building?"></textarea>
+        <div class="modal-actions">
+            <button class="secondary-btn" id="cancel-project">CANCEL</button>
+            <button class="primary-btn" id="save-project">CREATE PROJECT</button>
+        </div>
+    </div>
+</div>
+
 <script src="./core/foundation.js"></script>
 <script src="./core/storage.js"></script>
 <script src="./modules/projectManager.js"></script>
-
-<!-- FRONTEND ENGINES -->
 <script src="./dashboard.js"></script>
 <script src="./workspace.js"></script>
 <script src="./assetEngine.js"></script>
@@ -325,21 +169,13 @@
 <script src="./syncEngine.js"></script>
 <script src="./app.js"></script>
 
-<!-- OFFLINE SERVICE WORKER -->
 <script>
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./service-worker.js")
-            .then(registration => {
-                console.log("PORT.CASA offline engine registered.");
-                registration.update();
-            })
-            .catch(error => {
-                console.error("Offline setup failed:", error);
-            });
+            .catch(error => console.error("Offline setup:", error));
     });
 }
 </script>
-
 </body>
 </html>
