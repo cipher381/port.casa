@@ -1,0 +1,13 @@
+
+{
+  "name": "PORT.CASA",
+  "short_name": "PORT.CASA",
+  "description": "Creative Engineering Workspace",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "icons": []
+}
