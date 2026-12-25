@@ -1,8 +1,7 @@
 
 /* ==========================================================
-   PORT.CASA — DASHBOARD CONTROLLER v2.0
-   Add Project | Open Project | Delete Project
-   Compatible with PORT_STORAGE and PORT_PROJECTS
+   PORT.CASA — DASHBOARD CONTROLLER v3.0
+   Compatible with current PORT.CASA index.html
 ========================================================== */
 
 (function () {
@@ -11,6 +10,7 @@
     if (window.PORT_DASHBOARD) return;
 
     const Dashboard = {
+
         initialized: false,
 
         get(id) {
@@ -23,29 +23,11 @@
                 return window.PORT_PROJECTS.getAll() || [];
             }
 
-            if (window.PORT_STORAGE) {
-                return window.PORT_STORAGE.load("projects") || [];
-            }
-
             return [];
         },
 
-        showMessage(message, type = "info") {
-            const element = this.get("dashboard-message");
-
-            if (!element) return;
-
-            element.textContent = message;
-            element.className = "dashboard-message " + type;
-            element.classList.remove("hidden");
-        },
-
-        hideMessage() {
-            const element = this.get("dashboard-message");
-
-            if (element) {
-                element.classList.add("hidden");
-            }
+        showMessage(message) {
+            console.log("[PORT.CASA]", message);
         },
 
         renderProjects() {
@@ -53,19 +35,15 @@
 
             const containers = [
                 this.get("project-list"),
-                this.get("dashboard-projects"),
                 this.get("dashboard-all-projects")
             ].filter(Boolean);
 
-            const uniqueContainers = [...new Set(containers)];
-
-            uniqueContainers.forEach(container => {
+            containers.forEach(container => {
                 container.innerHTML = "";
 
-                if (projects.length === 0) {
+                if (!projects.length) {
                     container.innerHTML = `
                         <div class="empty-state">
-                            <div class="empty-state-icon">◇</div>
                             <h3>No Projects Yet</h3>
                             <p>Create your first project to begin.</p>
                             <button class="primary-btn" data-action="add-project">
@@ -80,38 +58,22 @@
                     const card = document.createElement("article");
                     card.className = "project-card";
 
-                    const name = this.escapeHTML(project.name || "Untitled Project");
+                    const name = this.escapeHTML(project.name);
                     const description = this.escapeHTML(
                         project.description || "No description provided."
                     );
 
                     card.innerHTML = `
-                        <div class="project-card-top">
-                            <span class="project-status">● ACTIVE</span>
-                            <span class="project-symbol">◇</span>
-                        </div>
-
                         <h3>${name}</h3>
-
-                        <p class="project-description">
-                            ${description}
-                        </p>
-
-                        <div class="project-card-meta">
-                            <span>PORT.CASA PROJECT</span>
-                        </div>
+                        <p>${description}</p>
 
                         <div class="project-actions">
-                            <button
-                                class="project-open"
-                                data-action="open-project"
+                            <button data-action="open-project"
                                 data-id="${this.escapeHTML(project.id)}">
                                 OPEN PROJECT
                             </button>
 
-                            <button
-                                class="project-delete"
-                                data-action="delete-project"
+                            <button data-action="delete-project"
                                 data-id="${this.escapeHTML(project.id)}">
                                 DELETE
                             </button>
@@ -123,84 +85,81 @@
             });
 
             const total = this.get("total-projects");
-
-            if (total) {
-                total.textContent = projects.length;
-            }
+            if (total) total.textContent = projects.length;
         },
 
         escapeHTML(value) {
-            return String(value).replace(/[&<>"']/g, character => ({
+            return String(value || "").replace(/[&<>"']/g, char => ({
                 "&": "&amp;",
                 "<": "&lt;",
                 ">": "&gt;",
                 '"': "&quot;",
                 "'": "&#039;"
-            })[character]);
+            })[char]);
         },
 
         openCreateModal() {
             const modal = this.get("project-modal");
 
-            if (modal) {
-                modal.classList.remove("hidden");
-                modal.removeAttribute("hidden");
-
-                const nameInput = this.get("new-project-name");
-                if (nameInput) nameInput.focus();
+            if (!modal) {
+                this.createProjectPrompt();
                 return;
             }
 
-            this.createProjectPrompt();
+            modal.hidden = false;
+            modal.classList.remove("hidden");
+
+            const input = this.get("project-name");
+            if (input) input.focus();
         },
 
         closeCreateModal() {
             const modal = this.get("project-modal");
 
             if (modal) {
+                modal.hidden = true;
                 modal.classList.add("hidden");
             }
 
-            const form = this.get("create-project-form");
+            if (this.get("project-name")) {
+                this.get("project-name").value = "";
+            }
 
-            if (form) form.reset();
+            if (this.get("project-description")) {
+                this.get("project-description").value = "";
+            }
         },
 
         createProjectPrompt() {
-            const name = prompt("Enter your project name:");
+            const name = prompt("Enter project name:");
+            if (!name || !name.trim()) return;
 
-            if (name === null || !name.trim()) return;
-
-            const description = prompt("Enter a project description:") || "";
-
-            this.createProject(name.trim(), description.trim());
+            this.createProject(name.trim(), "");
         },
 
         createProject(name, description) {
             if (!name) {
-                this.showMessage("Please enter a project name.", "error");
+                alert("Enter a project name.");
                 return;
             }
 
             if (!window.PORT_PROJECTS ||
                 typeof window.PORT_PROJECTS.create !== "function") {
-                this.showMessage("Project engine is not available.", "error");
+                alert("Project engine unavailable. Check projectManager.js.");
                 return;
             }
 
             const result = window.PORT_PROJECTS.create(name, description);
 
-            if (!result || result.success !== true) {
-                this.showMessage(
-                    result?.message || "Could not create project.",
-                    "error"
-                );
+            if (!result || !result.success) {
+                alert(result?.message || "Project creation failed.");
                 return;
             }
 
             this.closeCreateModal();
             this.renderProjects();
-            this.showMessage("Project created successfully.", "success");
+
+            this.showMessage("Project created.");
 
             if (result.project && window.PORT_WORKSPACE) {
                 window.PORT_WORKSPACE.openProject(result.project);
@@ -209,140 +168,117 @@
 
         openProject(id) {
             if (!window.PORT_PROJECTS) {
-                this.showMessage("Project engine unavailable.", "error");
+                alert("Project engine unavailable.");
                 return;
             }
 
             const result = window.PORT_PROJECTS.open(id);
 
             if (!result || !result.success) {
-                this.showMessage("Unable to open this project.", "error");
+                alert("Unable to open project.");
                 return;
             }
 
             if (window.PORT_WORKSPACE) {
                 window.PORT_WORKSPACE.openProject(result.project);
             } else {
-                this.showMessage("Workspace engine unavailable.", "error");
+                alert("Workspace engine unavailable.");
             }
         },
 
         deleteProject(id) {
             const project = this.getProjects().find(item => item.id === id);
 
-            if (!project) {
-                this.showMessage("Project could not be found.", "error");
-                return;
-            }
+            if (!project) return;
 
-            const confirmed = confirm(
-                `Delete "${project.name}"?\n\nThis cannot be undone.`
-            );
-
-            if (!confirmed) return;
-
-            if (!window.PORT_PROJECTS ||
-                typeof window.PORT_PROJECTS.remove !== "function") {
-                this.showMessage("Project engine unavailable.", "error");
-                return;
-            }
+            if (!confirm("Delete " + project.name + "?")) return;
 
             const result = window.PORT_PROJECTS.remove(id);
 
-            if (!result || result.success !== true) {
-                this.showMessage("Project could not be deleted.", "error");
+            if (!result || !result.success) {
+                alert("Could not delete project.");
                 return;
             }
 
             this.renderProjects();
-            this.showMessage("Project deleted.", "success");
         },
 
-        showDashboardTab(tabName) {
-            const overview = this.get("dashboard-overview");
-            const projects = this.get("dashboard-projects-view");
+        showDashboardTab(tab) {
+            const dashboard = this.get("dashboard-view");
+            const projects = this.get("projects-view");
+            const workspace = this.get("workspace-view");
 
-            if (overview) {
-                overview.classList.toggle("hidden", tabName !== "overview");
-            }
-
-            if (projects) {
-                projects.classList.toggle("hidden", tabName !== "projects");
-            }
+            if (dashboard) dashboard.hidden = tab !== "overview";
+            if (projects) projects.hidden = tab !== "projects";
+            if (workspace) workspace.hidden = true;
 
             document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
                 button.classList.toggle(
                     "active",
-                    button.dataset.dashboardTab === tabName
+                    button.dataset.dashboardTab === tab
                 );
             });
+
+            const title = this.get("page-title");
+            if (title) {
+                title.textContent = tab === "projects" ? "Projects" : "Dashboard";
+            }
         },
 
         bindEvents() {
+
             document.addEventListener("click", event => {
-                const actionButton = event.target.closest("[data-action]");
 
-                if (actionButton) {
-                    const action = actionButton.dataset.action;
-                    const id = actionButton.dataset.id;
+                const button = event.target.closest("button");
+                if (!button) return;
 
-                    if (action === "add-project") {
-                        this.openCreateModal();
-                    }
+                const action = button.dataset.action;
 
-                    if (action === "open-project" && id) {
-                        this.openProject(id);
-                    }
+                if (action === "add-project" ||
+                    button.id === "create-project-btn" ||
+                    button.id === "new-project-sidebar" ||
+                    button.id === "projects-add-btn") {
 
-                    if (action === "delete-project" && id) {
-                        this.deleteProject(id);
-                    }
-
-                    return;
-                }
-
-                if (event.target.closest("#create-project-btn") ||
-                    event.target.closest("#new-project-sidebar")) {
                     this.openCreateModal();
                     return;
                 }
 
-                if (event.target.closest("#close-project-modal") ||
-                    event.target.closest("#cancel-project-create")) {
+                if (action === "open-project") {
+                    this.openProject(button.dataset.id);
+                    return;
+                }
+
+                if (action === "delete-project") {
+                    this.deleteProject(button.dataset.id);
+                    return;
+                }
+
+                if (button.id === "save-project") {
+                    const name = this.get("project-name")?.value.trim();
+                    const description =
+                        this.get("project-description")?.value.trim() || "";
+
+                    this.createProject(name, description);
+                    return;
+                }
+
+                if (button.id === "close-project-modal" ||
+                    button.id === "cancel-project") {
+
                     this.closeCreateModal();
                     return;
                 }
 
-                const tabButton = event.target.closest("[data-dashboard-tab]");
-
-                if (tabButton) {
-                    this.showDashboardTab(tabButton.dataset.dashboardTab);
+                if (button.id === "back-to-dashboard") {
+                    this.showDashboardTab("overview");
+                    return;
                 }
+
+                if (button.dataset.dashboardTab) {
+                    this.showDashboardTab(button.dataset.dashboardTab);
+                }
+
             });
-
-            const form = this.get("create-project-form");
-
-            if (form) {
-                form.addEventListener("submit", event => {
-                    event.preventDefault();
-
-                    const name = this.get("new-project-name")?.value.trim();
-                    const description =
-                        this.get("new-project-description")?.value.trim() || "";
-
-                    this.createProject(name, description);
-                });
-            }
-
-            const modal = this.get("project-modal");
-
-            if (modal) {
-                modal.addEventListener("click", event => {
-                    if (event.target === modal) {
-                        this.closeCreateModal();
-                    }
-                });
-            }
         },
 
         initialize() {
@@ -353,16 +289,14 @@
             this.bindEvents();
             this.renderProjects();
 
-            console.log("PORT.CASA Dashboard initialized.");
+            console.log("PORT.CASA Dashboard v3.0 initialized.");
         }
     };
 
     window.PORT_DASHBOARD = Dashboard;
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => {
-            Dashboard.initialize();
-        });
+        document.addEventListener("DOMContentLoaded", () => Dashboard.initialize());
     } else {
         Dashboard.initialize();
     }
